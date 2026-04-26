@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClearFlow — Pure Water, Premium Bottles</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --deep: #0d1f3c;
+    --blue: #1a4a8a;
+    --sky: #3a8fd4;
+    --aqua: #5ec5e5;
+    --frost: #a8dff0;
+    --white: #f4f8fc;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --text: #e8f0f8;
+    --muted: #7a9bbf;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  * { cursor: none; }
+  #cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--aqua); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid var(--aqua); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(10,22,40,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; letter-spacing: 6px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--aqua); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--aqua); }
+  .nav-cta {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    border: 1px solid var(--gold); color: var(--gold);
+    padding: 10px 28px; text-decoration: none;
+    transition: all 0.3s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--navy); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, #0d2a5e 0%, var(--navy) 70%);
+  }
+  .hero-bg-lines {
+    position: absolute; inset: 0; overflow: hidden; opacity: 0.07;
+  }
+  .hero-bg-lines svg { width: 100%; height: 100%; }
+  .hero-content { text-align: center; position: relative; z-index: 2; padding: 0 20px; }
+  .hero-eyebrow {
+    font-size: 11px; letter-spacing: 6px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+    animation: fadeUp 1s ease both;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 9vw, 120px);
+    font-weight: 300; line-height: 1;
+    color: var(--white); margin-bottom: 12px;
+    animation: fadeUp 1s 0.15s ease both;
+  }
+  .hero-title em { color: var(--aqua); font-style: italic; }
+  .hero-sub {
+    font-size: clamp(13px, 1.5vw, 17px); color: var(--muted);
+    letter-spacing: 1px; margin-bottom: 50px; max-width: 520px; margin-left: auto; margin-right: auto;
+    animation: fadeUp 1s 0.3s ease both;
+  }
+  .hero-btns {
+    display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 1s 0.45s ease both;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--sky), var(--aqua));
+    color: var(--navy); font-size: 12px; letter-spacing: 3px;
+    text-transform: uppercase; padding: 16px 44px;
+    text-decoration: none; font-weight: 500;
+    transition: opacity 0.3s, transform 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-2px); }
+  .btn-outline {
+    border: 1px solid var(--muted); color: var(--text);
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 16px 44px; text-decoration: none;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-outline:hover { border-color: var(--aqua); color: var(--aqua); }
+
+  /* floating water drops */
+  .drops { position: absolute; inset: 0; pointer-events: none; }
+  .drop {
+    position: absolute; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: linear-gradient(160deg, var(--aqua), var(--sky));
+    opacity: 0.08; animation: floatDrop linear infinite;
+  }
+
+  /* ── WAVE DIVIDER ── */
+  .wave { line-height: 0; }
+  .wave svg { display: block; }
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 100px 60px; }
+  .section-label {
+    font-size: 10px; letter-spacing: 6px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 64px); font-weight: 300;
+    line-height: 1.1; color: var(--white);
+  }
+  .section-title em { font-style: italic; color: var(--aqua); }
+
+  /* ── ABOUT / COLLAB ── */
+  #about {
+    background: var(--deep);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .about-text p {
+    color: var(--muted); line-height: 1.9; margin-top: 24px; font-size: 15px;
+    max-width: 480px;
+  }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    background: rgba(90,180,220,0.1); border: 1px solid rgba(90,180,220,0.15);
+    margin-top: 48px;
+  }
+  .stat {
+    background: var(--deep); padding: 28px;
+    border: 1px solid rgba(90,180,220,0.08);
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 48px;
+    font-weight: 300; color: var(--aqua); line-height: 1;
+  }
+  .stat-lbl { font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-top: 6px; text-transform: uppercase; }
+  .about-visual {
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .collab-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;
+  }
+  .collab-card {
+    background: rgba(10,22,40,0.6);
+    border: 1px solid rgba(90,180,220,0.15);
+    padding: 24px 20px;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .collab-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--aqua), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .collab-card:hover { border-color: var(--aqua); transform: translateY(-4px); }
+  .collab-card:hover::before { opacity: 1; }
+  .collab-icon { font-size: 28px; margin-bottom: 12px; }
+  .collab-name { font-size: 14px; font-weight: 500; color: var(--white); margin-bottom: 6px; }
+  .collab-type { font-size: 11px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+
+  /* ── BOTTLES ── */
+  #bottles {
+    background: var(--navy);
+    text-align: center;
+  }
+  .bottles-header { margin-bottom: 70px; }
+  .bottles-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2px; max-width: 1200px; margin: 0 auto;
+  }
+  .bottle-card {
+    background: var(--deep); padding: 50px 30px 36px;
+    position: relative; overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    border: 1px solid rgba(90,180,220,0.08);
+  }
+  .bottle-card:hover { transform: translateY(-8px); }
+  .bottle-card:hover .bottle-glow { opacity: 1; }
+  .bottle-glow {
+    position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 80px;
+    background: radial-gradient(ellipse, var(--aqua), transparent);
+    opacity: 0; transition: opacity 0.4s; filter: blur(20px);
+  }
+  .bottle-svg { margin: 0 auto 28px; display: block; }
+  .bottle-name {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px;
+    font-weight: 400; color: var(--white); margin-bottom: 6px;
+  }
+  .bottle-vol { font-size: 11px; letter-spacing: 3px; color: var(--aqua); text-transform: uppercase; }
+  .bottle-desc { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+  .bottle-price {
+    font-family: 'Cormorant Garamond', serif; font-size: 28px;
+    color: var(--gold); margin-top: 20px;
+  }
+  .bottle-tag {
+    position: absolute; top: 16px; right: 16px;
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 4px 10px; border: 1px solid var(--gold); color: var(--gold);
+  }
+
+  /* ── PROCESS ── */
+  #process {
+    background: linear-gradient(180deg, var(--deep) 0%, var(--navy) 100%);
+  }
+  .process-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0; margin-top: 64px; position: relative;
+  }
+  .process-grid::before {
+    content: ''; position: absolute; top: 40px; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--aqua), transparent);
+    opacity: 0.3;
+  }
+  .process-step { padding: 0 32px 0 0; position: relative; }
+  .step-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 72px;
+    font-weight: 300; color: rgba(90,197,229,0.12); line-height: 1;
+    position: absolute; top: -10px; left: 0;
+  }
+  .step-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--aqua); margin-bottom: 24px; position: relative; z-index: 1;
+    box-shadow: 0 0 20px var(--aqua);
+  }
+  .step-title { font-size: 16px; font-weight: 500; color: var(--white); margin-bottom: 10px; padding-left: 32px; }
+  .step-text { font-size: 13px; color: var(--muted); line-height: 1.8; padding-left: 32px; }
+
+  /* ── ORDER ── */
+  #order {
+    background: var(--deep);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+  }
+  .order-form { }
+  .form-group { margin-bottom: 24px; }
+  .form-group label {
+    display: block; font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; background: rgba(10,22,40,0.8);
+    border: 1px solid rgba(90,180,220,0.2);
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; padding: 14px 18px;
+    outline: none; transition: border-color 0.3s;
+    appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--aqua);
+  }
+  .form-group select option { background: var(--deep); }
+  .form-group textarea { resize: vertical; min-height: 120px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .submit-btn {
+    width: 100%; padding: 18px;
+    background: linear-gradient(135deg, var(--sky), var(--aqua));
+    border: none; color: var(--navy); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; letter-spacing: 4px; text-transform: uppercase;
+    font-weight: 500; cursor: none; transition: opacity 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .submit-btn:hover { opacity: 0.85; }
+
+  .order-info { }
+  .contact-card {
+    background: rgba(10,22,40,0.6); border: 1px solid rgba(90,180,220,0.15);
+    padding: 36px; margin-bottom: 24px;
+  }
+  .contact-card h3 {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px;
+    font-weight: 300; color: var(--white); margin-bottom: 24px;
+  }
+  .contact-item {
+    display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px;
+  }
+  .contact-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(90,197,229,0.1); border: 1px solid rgba(90,197,229,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .contact-detail strong {
+    display: block; font-size: 13px; color: var(--white); font-weight: 500; margin-bottom: 3px;
+  }
+  .contact-detail span { font-size: 13px; color: var(--muted); }
+  .contact-detail a { color: var(--aqua); text-decoration: none; }
+  .contact-detail a:hover { text-decoration: underline; }
+
+  .map-placeholder {
+    background: rgba(10,22,40,0.6); border: 1px solid rgba(90,180,220,0.15);
+    height: 200px; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px; position: relative; overflow: hidden;
+  }
+  .map-placeholder::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(58,143,212,0.12), transparent);
+  }
+  .map-dot {
+    width: 14px; height: 14px; background: var(--aqua); border-radius: 50%;
+    box-shadow: 0 0 0 6px rgba(90,197,229,0.2), 0 0 0 12px rgba(90,197,229,0.08);
+    animation: pulse 2s infinite;
+  }
+  .map-label { font-size: 13px; color: var(--muted); letter-spacing: 1px; }
+  .map-sub { font-size: 11px; color: var(--sky); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #060e1a; padding: 60px 60px 36px;
+    border-top: 1px solid rgba(90,180,220,0.1);
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 60px; margin-bottom: 48px;
+  }
+  .footer-brand .logo { display: inline-block; margin-bottom: 16px; }
+  .footer-brand p { font-size: 13px; color: var(--muted); line-height: 1.8; max-width: 300px; }
+  .footer-col h4 {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 10px; }
+  .footer-col a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+  .footer-col a:hover { color: var(--aqua); }
+  .footer-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(90,180,220,0.08); padding-top: 28px;
+    font-size: 12px; color: var(--muted);
+  }
+  .footer-bottom span { color: var(--aqua); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes floatDrop {
+    0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.08; }
+    90%  { opacity: 0.08; }
+    100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 6px rgba(90,197,229,0.2), 0 0 0 12px rgba(90,197,229,0.08); }
+    50%  { box-shadow: 0 0 0 10px rgba(90,197,229,0.25), 0 0 0 20px rgba(90,197,229,0.05); }
+  }
+  @keyframes bottleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .bottle-svg { animation: bottleFloat 4s ease-in-out infinite; }
+
+  /* ── REVEAL ON SCROLL ── */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    section { padding: 70px 24px; }
+    #about, #order { grid-template-columns: 1fr; gap: 40px; }
+    .footer-top { grid-template-columns: 1fr; gap: 32px; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">CLEAR<span>FLOW</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#bottles">Bottles</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#order">Order</a></li>
+  </ul>
+  <a href="#order" class="nav-cta">Order Now</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-lines">
+    <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5ec5e5" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#5ec5e5" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#5ec5e5" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="720" cy="400" rx="600" ry="300" fill="none" stroke="url(#lineGrad)" stroke-width="0.5"/>
+      <ellipse cx="720" cy="400" rx="450" ry="220" fill="none" stroke="url(#lineGrad)" stroke-width="0.5"/>
+      <ellipse cx="720" cy="400" rx="300" ry="140" fill="none" stroke="url(#lineGrad)" stroke-width="0.5"/>
+      <line x1="0" y1="400" x2="1440" y2="400" stroke="url(#lineGrad)" stroke-width="0.5"/>
+      <line x1="720" y1="0" x2="720" y2="800" stroke="url(#lineGrad)" stroke-width="0.5"/>
+    </svg>
+  </div>
+
+  <!-- Floating drops -->
+  <div class="drops" id="drops"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Dubai's Premier Water Brand</p>
+    <h1 class="hero-title">Pure.<br><em>Branded.</em><br>Yours.</h1>
+    <p class="hero-sub">ClearFlow collaborates with elite restaurants & enterprises to deliver custom-branded water bottles that speak luxury.</p>
+    <div class="hero-btns">
+      <a href="#bottles" class="btn-primary">Explore Bottles</a>
+      <a href="#order" class="btn-outline">Custom Order</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT / COLLAB -->
+<section id="about">
+  <div class="about-text reveal">
+    <p class="section-label">Who We Are</p>
+    <h2 class="section-title">Water refined<br>for the <em>elite</em></h2>
+    <p>ClearFlow is Dubai's leading premium water company. We partner with the world's finest restaurants, hotels, and private clubs to deliver crystal-pure water in beautifully branded bottles bearing their name.</p>
+    <p style="margin-top:16px">Every bottle is a statement. Every sip is a brand experience.</p>
+    <div class="about-stats">
+      <div class="stat">
+        <div class="stat-num">240+</div>
+        <div class="stat-lbl">Restaurant Partners</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">18M</div>
+        <div class="stat-lbl">Bottles Delivered</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">7</div>
+        <div class="stat-lbl">Emirates Covered</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-lbl">Pure Source Water</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-visual reveal">
+    <div class="collab-grid">
+      <div class="collab-card">
+        <div class="collab-icon">🍽️</div>
+        <div class="collab-name">Noura Restaurant</div>
+        <div class="collab-type">Fine Dining · Dubai</div>
+      </div>
+      <div class="collab-card">
+        <div class="collab-icon">🏨</div>
+        <div class="collab-name">Palazzo Suites</div>
+        <div class="collab-type">Luxury Hotel · DIFC</div>
+      </div>
+      <div class="collab-card">
+        <div class="collab-icon">☕</div>
+        <div class="collab-name">Zest Café</div>
+        <div class="collab-type">Café Chain · JBR</div>
+      </div>
+      <div class="collab-card">
+        <div class="collab-icon">🍸</div>
+        <div class="collab-name">Skyline Lounge</div>
+        <div class="collab-type">Rooftop Bar · Downtown</div>
+      </div>
+      <div class="collab-card">
+        <div class="collab-icon">🌿</div>
+        <div class="collab-name">Organic & Co.</div>
+        <div class="collab-type">Health Restaurant · JLT</div>
+      </div>
+      <div class="collab-card">
+        <div class="collab-icon">🎯</div>
+        <div class="collab-name">Your Brand</div>
+        <div class="collab-type">Partner With Us</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTLES -->
+<section id="bottles">
+  <div class="bottles-header reveal">
+    <p class="section-label">Our Collection</p>
+    <h2 class="section-title">Custom <em>branded</em> bottles</h2>
+    <p style="color:var(--muted);max-width:500px;margin:20px auto 0;font-size:15px">Each bottle carries your name, your story, your brand — filled with the purest water from our UAE-certified source.</p>
+  </div>
+
+  <div class="bottles-grid">
+
+    <!-- Bottle 1 -->
+    <div class="bottle-card reveal">
+      <div class="bottle-tag">Bestseller</div>
+      <svg class="bottle-svg" width="80" height="160" viewBox="0 0 80 160">
+        <defs>
+          <linearGradient id="b1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a8dff0"/>
+            <stop offset="100%" stop-color="#3a8fd4"/>
+          </linearGradient>
+        </defs>
+        <rect x="30" y="4" width="20" height="12" rx="3" fill="#c9a84c" opacity="0.9"/>
+        <rect x="26" y="14" width="28" height="4" rx="2" fill="#e8c97a" opacity="0.8"/>
+        <rect x="18" y="18" width="44" height="120" rx="8" fill="url(#b1)" opacity="0.85"/>
+        <rect x="22" y="22" width="36" height="110" rx="6" fill="rgba(255,255,255,0.08)"/>
+        <rect x="26" y="60" width="28" height="32" rx="2" fill="rgba(255,255,255,0.15)"/>
+        <text x="40" y="72" text-anchor="middle" font-size="5" fill="white" font-family="serif" font-style="italic">CLEAR</text>
+        <text x="40" y="80" text-anchor="middle" font-size="5" fill="white" font-family="serif" font-style="italic">FLOW</text>
+        <rect x="18" y="130" width="44" height="8" rx="4" fill="rgba(90,197,229,0.3)"/>
+      </svg>
+      <div class="bottle-name">Signature Still</div>
+      <div class="bottle-vol">330ml · 500ml · 1L</div>
+      <div class="bottle-desc">Our classic still water in a sleek bottle. Fully custom label with your restaurant's branding.</div>
+      <div class="bottle-price">AED 0.85 <small style="font-size:14px;color:var(--muted)">/unit</small></div>
+    </div>
+
+    <!-- Bottle 2 -->
+    <div class="bottle-card reveal">
+      <div class="bottle-tag">Premium</div>
+      <svg class="bottle-svg" width="80" height="160" viewBox="0 0 80 160" style="animation-delay:0.5s">
+        <defs>
+          <linearGradient id="b2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e8f8ff"/>
+            <stop offset="100%" stop-color="#5ec5e5"/>
+          </linearGradient>
+        </defs>
+        <rect x="32" y="4" width="16" height="10" rx="4" fill="#c9a84c"/>
+        <rect x="28" y="12" width="24" height="6" rx="3" fill="#e8c97a" opacity="0.9"/>
+        <path d="M20 22 Q14 40 14 80 Q14 130 20 138 L60 138 Q66 130 66 80 Q66 40 60 22 Z" fill="url(#b2)" opacity="0.9"/>
+        <path d="M24 26 Q20 45 20 80 Q20 125 24 132 L56 132 Q60 125 60 80 Q60 45 56 26 Z" fill="rgba(255,255,255,0.1)"/>
+        <rect x="24" y="62" width="32" height="34" rx="2" fill="rgba(255,255,255,0.18)"/>
+        <text x="40" y="75" text-anchor="middle" font-size="4.5" fill="white" font-family="serif" font-style="italic">YOUR</text>
+        <text x="40" y="83" text-anchor="middle" font-size="4.5" fill="white" font-family="serif" font-style="italic">BRAND</text>
+        <text x="40" y="91" text-anchor="middle" font-size="3.5" fill="rgba(255,255,255,0.7)" font-family="serif">PURE WATER</text>
+      </svg>
+      <div class="bottle-name">Contour Sparkling</div>
+      <div class="bottle-vol">250ml · 750ml</div>
+      <div class="bottle-desc">Naturally sparkling with a curved glass-inspired silhouette. Perfect for fine dining tables.</div>
+      <div class="bottle-price">AED 1.20 <small style="font-size:14px;color:var(--muted)">/unit</small></div>
+    </div>
+
+    <!-- Bottle 3 -->
+    <div class="bottle-card reveal">
+      <svg class="bottle-svg" width="80" height="160" viewBox="0 0 80 160" style="animation-delay:1s">
+        <defs>
+          <linearGradient id="b3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c9a84c"/>
+            <stop offset="50%" stop-color="#3a8fd4"/>
+            <stop offset="100%" stop-color="#0d2a5e"/>
+          </linearGradient>
+        </defs>
+        <rect x="33" y="2" width="14" height="14" rx="7" fill="#c9a84c"/>
+        <rect x="27" y="14" width="26" height="5" rx="2.5" fill="#e8c97a" opacity="0.8"/>
+        <rect x="22" y="19" width="36" height="118" rx="4" fill="url(#b3)" opacity="0.9"/>
+        <rect x="26" y="23" width="28" height="110" rx="3" fill="rgba(255,255,255,0.06)"/>
+        <rect x="22" y="19" width="36" height="30" rx="4" fill="rgba(201,168,76,0.3)"/>
+        <text x="40" y="37" text-anchor="middle" font-size="5" fill="#e8c97a" font-family="serif" font-style="italic" font-weight="bold">GOLD</text>
+        <rect x="26" y="72" width="28" height="40" rx="2" fill="rgba(255,255,255,0.12)"/>
+        <text x="40" y="86" text-anchor="middle" font-size="4" fill="white" font-family="serif">YOUR LOGO</text>
+        <text x="40" y="103" text-anchor="middle" font-size="3.5" fill="rgba(255,255,255,0.6)" font-family="sans-serif">CLEARFLOW</text>
+      </svg>
+      <div class="bottle-name">Gold Reserve</div>
+      <div class="bottle-vol">500ml · 1L</div>
+      <div class="bottle-desc">Our ultra-premium line. Gold-accent label, matte finish, exclusively for luxury establishments.</div>
+      <div class="bottle-price">AED 2.40 <small style="font-size:14px;color:var(--muted)">/unit</small></div>
+    </div>
+
+    <!-- Bottle 4 -->
+    <div class="bottle-card reveal">
+      <div class="bottle-tag">Eco</div>
+      <svg class="bottle-svg" width="80" height="160" viewBox="0 0 80 160" style="animation-delay:1.5s">
+        <defs>
+          <linearGradient id="b4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a8e6cf"/>
+            <stop offset="100%" stop-color="#1d9e75"/>
+          </linearGradient>
+        </defs>
+        <rect x="31" y="4" width="18" height="12" rx="3" fill="#1d9e75"/>
+        <rect x="27" y="14" width="26" height="4" rx="2" fill="#a8e6cf" opacity="0.8"/>
+        <rect x="20" y="18" width="40" height="115" rx="10" fill="url(#b4)" opacity="0.85"/>
+        <rect x="24" y="22" width="32" height="107" rx="8" fill="rgba(255,255,255,0.07)"/>
+        <circle cx="40" cy="68" r="14" fill="rgba(255,255,255,0.15)"/>
+        <text x="40" y="65" text-anchor="middle" font-size="5" fill="white" font-family="serif" font-style="italic">ECO</text>
+        <text x="40" y="73" text-anchor="middle" font-size="4" fill="white" font-family="sans-serif">PURE</text>
+        <text x="40" y="105" text-anchor="middle" font-size="3.5" fill="rgba(255,255,255,0.7)">100% RECYCLED</text>
+      </svg>
+      <div class="bottle-name">EcoPure Series</div>
+      <div class="bottle-vol">330ml · 500ml</div>
+      <div class="bottle-desc">100% recycled PET. Same pure water, zero compromise on sustainability or branding quality.</div>
+      <div class="bottle-price">AED 0.75 <small style="font-size:14px;color:var(--muted)">/unit</small></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="reveal">
+    <p class="section-label">How It Works</p>
+    <h2 class="section-title">From source to <em>your table</em></h2>
+  </div>
+  <div class="process-grid">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-dot"></div>
+      <div class="step-title">Source & Purify</div>
+      <div class="step-text">Water drawn from UAE-certified natural sources, multi-stage filtered and mineral-balanced.</div>
+    </div>
+    <div class="process-step reveal" style="transition-delay:0.15s">
+      <div class="step-num">02</div>
+      <div class="step-dot"></div>
+      <div class="step-title">Design Your Label</div>
+      <div class="step-text">Our design team creates a fully custom label or applies your existing brand identity.</div>
+    </div>
+    <div class="process-step reveal" style="transition-delay:0.3s">
+      <div class="step-num">03</div>
+      <div class="step-dot"></div>
+      <div class="step-title">Fill & Seal</div>
+      <div class="step-text">Bottled in our ISO-certified facility with tamper-evident sealing and quality checks.</div>
+    </div>
+    <div class="process-step reveal" style="transition-delay:0.45s">
+      <div class="step-num">04</div>
+      <div class="step-dot"></div>
+      <div class="step-title">Deliver to You</div>
+      <div class="step-text">Same-week delivery across Dubai and all UAE emirates. Flexible repeat scheduling available.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER & CONTACT -->
+<section id="order">
+  <div class="order-form reveal">
+    <p class="section-label">Place an Order</p>
+    <h2 class="section-title" style="margin-bottom:40px">Start your<br><em>collaboration</em></h2>
+
+    <div class="form-group">
+      <label>Business / Restaurant Name</label>
+      <input type="text" placeholder="e.g. Noura Fine Dining">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Contact Person</label>
+        <input type="text" placeholder="Full Name">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+971 or +92">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Bottle Type</label>
+      <select>
+        <option>Signature Still — from AED 0.85/unit</option>
+        <option>Contour Sparkling — from AED 1.20/unit</option>
+        <option>Gold Reserve — from AED 2.40/unit</option>
+        <option>EcoPure Series — from AED 0.75/unit</option>
+        <option>Custom / Multiple Types</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Monthly Volume</label>
+        <select>
+          <option>500 – 2,000 units</option>
+          <option>2,000 – 10,000 units</option>
+          <option>10,000 – 50,000 units</option>
+          <option>50,000+ units</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Delivery Location</label>
+        <input type="text" placeholder="Area, Dubai / UAE">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Additional Notes</label>
+      <textarea placeholder="Label design preferences, special requirements..."></textarea>
+    </div>
+    <button class="submit-btn" onclick="handleOrder()">Submit Order Request</button>
+  </div>
+
+  <div class="order-info reveal" style="transition-delay:0.2s">
+    <p class="section-label">Contact Us</p>
+    <h2 class="section-title" style="margin-bottom:32px">Get in <em>touch</em></h2>
+
+    <div class="contact-card">
+      <h3>ClearFlow Dubai HQ</h3>
+
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div class="contact-detail">
+          <strong>Sales & Orders</strong>
+          <span><a href="tel:+923339043959">+92 333 904 3959</a></span>
+          <span style="font-size:12px;color:var(--muted);margin-top:3px;display:block">Available 8am – 10pm GST</span>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div class="contact-detail">
+          <strong>Email</strong>
+          <span><a href="mailto:orders@clearflow.ae">orders@clearflow.ae</a></span>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div class="contact-detail">
+          <strong>Head Office</strong>
+          <span>Business Bay, Tower A<br>Dubai, United Arab Emirates</span>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon">🏭</div>
+        <div class="contact-detail">
+          <strong>Production Facility</strong>
+          <span>Al Quoz Industrial Area 4<br>Dubai, UAE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-placeholder">
+      <div class="map-dot"></div>
+      <div class="map-label">Business Bay, Dubai</div>
+      <div class="map-sub">United Arab Emirates · 25.1865° N, 55.2608° E</div>
+    </div>
+
+    <div style="margin-top:24px;padding:20px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2)">
+      <p style="font-size:12px;letter-spacing:1px;color:var(--gold);margin-bottom:8px;text-transform:uppercase">Minimum Order</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8">500 units for first order · No minimum for repeat orders · Free delivery within Dubai above 2,000 units</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">CLEAR<span>FLOW</span></a>
+      <p>Dubai's premier custom-branded water company. Partnering with elite restaurants, hotels, and enterprises across the UAE since 2018.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#bottles">Our Bottles</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#order">Partners</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+923339043959">+92 333 904 3959</a></li>
+        <li><a href="mailto:orders@clearflow.ae">orders@clearflow.ae</a></li>
+        <li><a href="#">Business Bay, Dubai</a></li>
+        <li><a href="#">UAE Delivery</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span style="color:var(--muted)">© 2025 ClearFlow. All rights reserved.</span>
+    <span>Crafted in <span>Dubai</span> · Pure Water, Premium Brand</span>
+  </div>
+</footer>
+
+<script>
+// Cursor
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('a,button,.bottle-card,.collab-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';ring.style.width='56px';ring.style.height='56px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+// Floating drops
+const dropsEl = document.getElementById('drops');
+for(let i=0;i<14;i++){
+  const d=document.createElement('div');
+  d.className='drop';
+  const s=Math.random()*40+10;
+  d.style.cssText=`width:${s}px;height:${s*1.3}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:-${Math.random()*20}s;`;
+  dropsEl.appendChild(d);
+}
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// Order handler
+function handleOrder(){
+  const btn=document.querySelector('.submit-btn');
+  btn.textContent='Sending Request...';btn.style.opacity='0.7';
+  setTimeout(()=>{
+    btn.textContent='Request Sent! We\'ll call you within 2hrs';
+    btn.style.background='linear-gradient(135deg,#1d9e75,#a8e6cf)';
+    btn.style.opacity='1';
+  },1600);
+}
+</script>
+</body>
+</html>
